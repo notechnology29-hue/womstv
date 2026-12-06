@@ -1,36 +1,28 @@
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUserId } from "@/lib/supabase/auth";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { signout } from "./actions";
 
 export default async function ArtistDashboard() {
+  // Shared per-request session check (the Navbar reuses the same result).
+  const userId = await getCurrentUserId();
+  if (!userId) redirect("/login");
+
   const supabase = await createClient();
-
-  try {
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-  
-  if (authError || !user) {
-    redirect("/login");
-  }
-
-  const { data: shows } = await supabase
+  const { data: shows, error } = await supabase
     .from("shows")
-    .select("*")
-    .eq("artist_id", user.id)
+    .select("id, title, description, mux_playback_id")
+    .eq("artist_id", userId)
     .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Dashboard shows lookup failed:", error.message);
+  }
 
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: `
-        :root {
-          --wom-electric-blue: #087BFF;
-          --wom-midnight-navy: #071426;
-          --wom-jet-black: #080A0D;
-          --wom-bright-white: #FFFFFF;
-          --wom-cyan-blue: #20D5FF;
-          --wom-metallic-silver: #AEB8C4;
-        }
-
         .dashboard-shell {
           background-color: var(--wom-jet-black);
           color: var(--wom-bright-white);
@@ -190,7 +182,7 @@ export default async function ArtistDashboard() {
             </div>
             
             <div className="header-actions">
-              <Link href="/artist/submit" className="btn-primary">
+              <Link href="/submit" className="btn-primary">
                 + Upload New Content
               </Link>
               
@@ -207,8 +199,8 @@ export default async function ArtistDashboard() {
             {!shows || shows.length === 0 ? (
               <div className="empty-state">
                 <h3>No content yet</h3>
-                <p style={{ color: "var(--wom-metallic-silver)", marginBottom: "20px" }}>You haven't uploaded any videos to the network.</p>
-                <Link href="/artist/submit" className="btn-primary">Submit Your First Video</Link>
+                <p style={{ color: "var(--wom-metallic-silver)", marginBottom: "20px" }}>You haven&apos;t uploaded any videos to the network.</p>
+                <Link href="/submit" className="btn-primary">Submit Your First Video</Link>
               </div>
             ) : (
               shows.map((show) => (
@@ -238,8 +230,4 @@ export default async function ArtistDashboard() {
       </main>
     </>
   );
-  } catch (error) {
-    console.error("Dashboard error:", error);
-    redirect("/login");
-  }
 }

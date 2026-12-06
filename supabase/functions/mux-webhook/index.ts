@@ -1,43 +1,13 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import * as crypto from "https://deno.land/std@0.168.0/crypto/mod.ts";
+import Mux from "npm:@mux/mux-node@15";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL");
 const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 const muxWebhookSecret = Deno.env.get("MUX_WEBHOOK_SIGNATURE_SECRET");
 
 const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-// Verify Mux webhook signature
-async function verifyMuxSignature(
-  request: Request,
-  secret: string
-): Promise<boolean> {
-  const body = await request.text();
-  const signature = request.headers.get("Mux-Signature");
-
-  if (!signature) {
-    console.error("No signature header found");
-    return false;
-  }
-
-  // Mux uses HMAC-SHA256 for signing
-  const encoder = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    encoder.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"]
-  );
-
-  const signedBody = await crypto.subtle.sign("HMAC", key, encoder.encode(body));
-  const computedSignature = "t=" + Array.from(new Uint8Array(signedBody))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-
-  return signature.includes(computedSignature);
-}
+const mux = new Mux();
 
 serve(async (req: Request) => {
   // Only POST requests
@@ -46,13 +16,17 @@ serve(async (req: Request) => {
   }
 
   try {
-    // Verify the webhook signature
-    if (!await verifyMuxSignature(req, muxWebhookSecret)) {
+    const rawBody = await req.text();
+    try {
+      if (!muxWebhookSecret) throw new Error("Mux webhook secret is not configured");
+      await mux.webhooks.verifySignature(rawBody, req.headers, muxWebhookSecret);
+    } catch (error) {
+      console.error("Webhook signature verification failed:", error);
       console.error("Invalid webhook signature");
       return new Response("Unauthorized", { status: 401 });
     }
 
-    const body = await req.json();
+    const body = JSON.parse(rawBody);
     const event = body.type;
     const data = body.data;
 
@@ -85,6 +59,7 @@ serve(async (req: Request) => {
     // Handle video.asset.ready event
     if (event === "video.asset.ready") {
       const assetId = data.id;
+      const uploadId = data.upload_id;
       const playbackId = data.playback_ids?.[0]?.id;
 
       if (!playbackId) {
@@ -97,12 +72,10 @@ serve(async (req: Request) => {
         playbackId,
       });
 
-      // Update the shows table with the playback ID
-      // The mux_asset_id column is kept in sync via the video.asset.created handler above
       const { error } = await supabase
         .from("shows")
-        .update({ mux_playback_id: playbackId })
-        .eq("mux_asset_id", assetId);
+        .update({ mux_asset_id: assetId, mux_playback_id: playbackId })
+        .in("mux_asset_id", uploadId ? [assetId, uploadId] : [assetId]);
 
 
       if (error) {

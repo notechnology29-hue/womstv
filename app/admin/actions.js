@@ -1,26 +1,9 @@
 "use server";
 
 import Mux from "@mux/mux-node";
-import { createClient } from "@/lib/supabase/server";
+import { assertAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { revalidatePath } from "next/cache";
-
-async function assertAdmin() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    throw new Error("Not authenticated.");
-  }
-
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-
-  if (!profile || profile.role !== "admin") {
-    throw new Error("Not authorized.");
-  }
-}
 
 export async function approveShow(showId) {
   await assertAdmin();
@@ -79,7 +62,12 @@ export async function setFeaturedShow(showId) {
 
   const admin = createAdminClient();
 
-  const { error: clearError } = await admin.from("shows").update({ is_featured: false }).neq("id", showId);
+  // Only touch the row(s) currently featured instead of rewriting every show.
+  const { error: clearError } = await admin
+    .from("shows")
+    .update({ is_featured: false })
+    .eq("is_featured", true)
+    .neq("id", showId);
 
   if (clearError) {
     throw new Error(`Failed to clear existing featured show: ${clearError.message}`);

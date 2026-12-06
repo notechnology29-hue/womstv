@@ -1,20 +1,52 @@
 "use client";
 
-import { useTransition } from "react";
-import MuxPlayer from "@mux/mux-player-react";
+import { useState, useTransition } from "react";
+import dynamic from "next/dynamic";
 import { approveShow, denyShow, setFeaturedShow, uploadPoster } from "./actions";
+
+// The Mux player is large; load its code only once an admin actually presses
+// play, instead of shipping it (and starting a stream per card) on page load.
+const MuxPlayer = dynamic(() => import("@mux/mux-player-react"), {
+  ssr: false,
+  loading: () => <div className="screening-processing">Loading player…</div>,
+});
+
+function ScreeningPreview({ playbackId, title }) {
+  const [playing, setPlaying] = useState(false);
+
+  if (playing) {
+    return <MuxPlayer playbackId={playbackId} streamType="on-demand" autoPlay />;
+  }
+
+  return (
+    <button
+      type="button"
+      className="screening-thumb"
+      onClick={() => setPlaying(true)}
+      aria-label={`Play ${title}`}
+    >
+      <img
+        src={`https://image.mux.com/${playbackId}/thumbnail.webp?width=640&fit_mode=preserve`}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+      <span className="screening-play" aria-hidden="true">▶</span>
+    </button>
+  );
+}
 
 function ScreeningRoomCard({ show }) {
   const [isPending, startTransition] = useTransition();
   const mp4Url = show.mux_playback_id
-    ? `https://stream.mux.com/${show.mux_playback_id}/high.mp4`
+    ? `/admin/download/${encodeURIComponent(show.id)}`
     : null;
 
   return (
     <div className="screening-card">
       <div className="screening-player">
         {show.mux_playback_id ? (
-          <MuxPlayer playbackId={show.mux_playback_id} streamType="on-demand" />
+          <ScreeningPreview playbackId={show.mux_playback_id} title={show.title} />
         ) : (
           <div className="screening-processing">⚙ Still processing on Mux…</div>
         )}
@@ -117,6 +149,44 @@ export default function AdminQueue({ pendingShows, publishedShows }) {
           border-radius: 6px;
           overflow: hidden;
           background: #000;
+        }
+
+        .screening-thumb {
+          position: relative;
+          display: block;
+          width: 100%;
+          height: 100%;
+          padding: 0;
+          border: 0;
+          background: #000;
+          cursor: pointer;
+        }
+
+        .screening-thumb img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+        }
+
+        .screening-play {
+          position: absolute;
+          inset: 0;
+          margin: auto;
+          width: 64px;
+          height: 64px;
+          display: grid;
+          place-items: center;
+          border-radius: 50%;
+          background: rgba(8, 10, 13, 0.7);
+          color: var(--wom-bright-white);
+          font-size: 1.6rem;
+          transition: background 0.2s;
+        }
+
+        .screening-thumb:hover .screening-play,
+        .screening-thumb:focus-visible .screening-play {
+          background: var(--wom-electric-blue);
         }
 
         .screening-processing {

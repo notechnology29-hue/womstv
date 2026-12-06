@@ -11,7 +11,7 @@ export default function TermsPage() {
       <p>Last updated: January 2026</p>
 
       <p>
-        These Terms of Service ("Terms") govern your access to and use of Word of
+        These Terms of Service (&quot;Terms&quot;) govern your access to and use of Word of
         Mouth Television, including our website, streaming catalog, live broadcasts,
         and Artist Hub submission tools. By accessing or using the service, you agree
         to be bound by these Terms.

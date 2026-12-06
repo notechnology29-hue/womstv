@@ -35,11 +35,12 @@ export async function generateMetadata({ params }) {
 
 export default async function WatchPage({ params }) {
   const { id } = await params;
-  const show = await fetchShowById(id);
-  const relatedShows = await fetchFeaturedShows();
+  // fetchShowById is cached per request, so this reuses generateMetadata's
+  // lookup; the related shows load in parallel with it.
+  const [show, relatedShows] = await Promise.all([fetchShowById(id), fetchFeaturedShows()]);
 
   if (!show) {
-    return notFound();
+    notFound();
   }
 
   return <InteractivePlayer show={show} relatedShows={relatedShows} />;

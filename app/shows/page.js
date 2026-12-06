@@ -5,47 +5,58 @@ import Link from "next/link";
 // Forces Next.js to fetch fresh database content on every request
 export const dynamic = "force-dynamic";
 
+const PAGE_SIZE = 24;
+
 export default async function ShowsCatalog({ searchParams }) {
   const resolvedSearchParams = await searchParams;
   const currentTag = resolvedSearchParams?.tag || "All";
+  const page = Math.max(1, Number.parseInt(resolvedSearchParams?.page, 10) || 1);
   let shows = [];
+  let hasNextPage = false;
 
   if (supabase) {
+    const from = (page - 1) * PAGE_SIZE;
+    // Ask for one extra row to learn whether a next page exists.
     let query = supabase
       .from("shows")
-      .select("id, title, meta, tags, description, mux_playback_id, created_at")
+      .select("id, title, meta, tags, description, mux_playback_id")
       .eq("status", "published")
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .range(from, from + PAGE_SIZE);
 
     if (currentTag !== "All") {
       query = query.contains("tags", [currentTag]);
     }
 
     const { data, error } = await query;
-    
-    if (!error && data && data.length > 0) {
-      shows = data;
-    } else {
+
+    if (error) {
+      console.error("Catalog lookup failed:", error.message);
       shows = fallbackFeaturedShows;
+    } else if (data.length === 0 && currentTag === "All" && page === 1) {
+      // Nothing published yet — show the placeholder lineup.
+      shows = fallbackFeaturedShows;
+    } else {
+      hasNextPage = data.length > PAGE_SIZE;
+      shows = data.slice(0, PAGE_SIZE);
     }
   } else {
     shows = fallbackFeaturedShows;
   }
+
+  const pageHref = (target) => {
+    const params = new URLSearchParams();
+    if (currentTag !== "All") params.set("tag", currentTag);
+    if (target > 1) params.set("page", String(target));
+    const qs = params.toString();
+    return qs ? `/shows?${qs}` : "/shows";
+  };
 
   const categories = ["All", "Comedy", "Drama", "Documentary", "Indie", "Music", "Culture"];
 
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: `
-        :root {
-          --wom-electric-blue: #087BFF;
-          --wom-midnight-navy: #071426;
-          --wom-jet-black: #080A0D;
-          --wom-bright-white: #FFFFFF;
-          --wom-cyan-blue: #20D5FF;
-          --wom-metallic-silver: #AEB8C4;
-        }
-
         .catalog-shell {
           background-color: var(--wom-jet-black);
           color: var(--wom-bright-white);
@@ -99,6 +110,25 @@ export default async function ShowsCatalog({ searchParams }) {
           background-color: var(--wom-cyan-blue);
           color: var(--wom-jet-black);
           border-color: var(--wom-cyan-blue);
+        }
+
+        .catalog-empty {
+          max-width: 1400px;
+          margin: 0 auto 30px auto;
+          color: var(--wom-metallic-silver);
+        }
+
+        .catalog-pagination {
+          max-width: 1400px;
+          margin: 40px auto 0 auto;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        .catalog-page-label {
+          color: var(--wom-metallic-silver);
+          font-size: 0.9rem;
         }
 
         .catalog-grid {
@@ -217,6 +247,12 @@ export default async function ShowsCatalog({ searchParams }) {
           })}
         </nav>
 
+        {shows.length === 0 && (
+          <p className="catalog-empty">
+            {page > 1 ? "No more shows here." : "No shows in this category yet — check back soon."}
+          </p>
+        )}
+
         <div className="catalog-grid">
           {shows.map((show) => (
             <Link key={show.id} href={`/shows/${show.id}`} className="video-card">
@@ -238,6 +274,22 @@ export default async function ShowsCatalog({ searchParams }) {
             </Link>
           ))}
         </div>
+
+        {(page > 1 || hasNextPage) && (
+          <nav className="catalog-pagination" aria-label="Catalog pages">
+            {page > 1 ? (
+              <Link href={pageHref(page - 1)} className="filter-pill">← Previous</Link>
+            ) : (
+              <span />
+            )}
+            <span className="catalog-page-label">Page {page}</span>
+            {hasNextPage ? (
+              <Link href={pageHref(page + 1)} className="filter-pill">Next →</Link>
+            ) : (
+              <span />
+            )}
+          </nav>
+        )}
       </main>
     </>
   );

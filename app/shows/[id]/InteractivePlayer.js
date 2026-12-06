@@ -25,15 +25,6 @@ export default function InteractivePlayer({ show, relatedShows }) {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: `
-        :root {
-          --wom-electric-blue: #087BFF;
-          --wom-midnight-navy: #071426;
-          --wom-jet-black: #080A0D;
-          --wom-bright-white: #FFFFFF;
-          --wom-cyan-blue: #20D5FF;
-          --wom-metallic-silver: #AEB8C4;
-        }
-
         .watch-shell {
           background-color: var(--wom-jet-black);
           color: var(--wom-bright-white);

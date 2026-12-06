@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { fetchFeaturedShows, fetchHeroShow } from "@/lib/supabase";
+import Link from "next/link";
+import { fetchFeaturedShows, fetchHeroShow, fetchTonightSchedule } from "@/lib/supabase";
 import { generateThumbnail } from "@/lib/thumbnail";
 import SiteIntro from "@/components/SiteIntro";
 
@@ -25,16 +26,26 @@ const genres = [
   "News",
 ];
 
-const schedule = [
+// Shown only until an admin adds real entries via /admin/schedule.
+const fallbackSchedule = [
   { time: "6:00 PM", show: "Live World Report" },
   { time: "7:15 PM", show: "Indie Spotlight" },
   { time: "8:30 PM", show: "The Studio Session" },
   { time: "9:45 PM", show: "Late Night Mix" },
 ];
 
+// Always render with fresh data (it was already dynamic in practice, because
+// the Supabase client opts out of fetch caching).
+export const dynamic = "force-dynamic";
+
 export default async function Home() {
-  const featuredTitles = await fetchFeaturedShows();
-  const heroShow = await fetchHeroShow();
+  // The three lookups are independent, so run them in parallel.
+  const [featuredTitles, heroShow, tonightSchedule] = await Promise.all([
+    fetchFeaturedShows(),
+    fetchHeroShow(),
+    fetchTonightSchedule(),
+  ]);
+  const schedule = tonightSchedule.length > 0 ? tonightSchedule : fallbackSchedule;
 
   // Added query parameters for reliable, muted autoplay
   const embedUrl = "https://connecttoyourcity.com/channel/695c8f4e0630443ffb4c4ca3?autoplay=1&muted=1";
@@ -65,9 +76,9 @@ export default async function Home() {
             <p className="eyebrow">Featured Indie Premiere</p>
             <h1>{heroShow.title}</h1>
             <p className="hero-copy">{heroShow.description}</p>
-            <a href={`/shows/${heroShow.id}`} className="primary-btn" style={{ display: "inline-flex" }}>
+            <Link href={`/shows/${heroShow.id}`} className="primary-btn" style={{ display: "inline-flex" }}>
               ▶ Watch Now
-            </a>
+            </Link>
           </div>
         </section>
 
@@ -77,13 +88,13 @@ export default async function Home() {
           </div>
           <div className="video-row">
             {featuredTitles.map((item) => (
-              <a key={item.title} href={`/shows/${item.id}`} className="video-card">
+              <Link key={item.title} href={`/shows/${item.id}`} className="video-card">
                 <div className="thumbnail" style={{ backgroundImage: `url(${generateThumbnail(item.title, item.meta)})`, backgroundSize: "cover" }} />
                 <div className="card-info">
                   <h3>{item.title}</h3>
                   <p>{item.meta}</p>
                 </div>
-              </a>
+              </Link>
             ))}
           </div>
         </section>
@@ -96,7 +107,7 @@ export default async function Home() {
               Upload your work, review submissions, and connect with a community built
               around independent voices.
             </p>
-            <a href="/artist" className="primary-btn">Enter Artist Portal</a>
+            <Link href="/artist" className="primary-btn">Enter Artist Portal</Link>
           </div>
           <div className="ad-slot" aria-hidden="true" />
         </section>
@@ -236,24 +247,24 @@ export default async function Home() {
         <div className="footer-links">
           <div>
             <h4>Explore</h4>
-            <a href="/shows">Watch</a>
-            <a href="/shows">Shows</a>
-            <a href="/live">Live</a>
-            <a href="/schedule">Schedule</a>
+            <Link href="/shows">Watch</Link>
+            <Link href="/shows">Shows</Link>
+            <Link href="/live">Live</Link>
+            <Link href="/schedule">Schedule</Link>
           </div>
           <div>
             <h4>Company</h4>
-            <a href="/about">About</a>
-            <a href="/artist">Artist Hub</a>
-            <a href="/privacy">Privacy Policy</a>
-            <a href="/terms">Terms of Service</a>
+            <Link href="/about">About</Link>
+            <Link href="/artist">Artist Hub</Link>
+            <Link href="/privacy">Privacy Policy</Link>
+            <Link href="/terms">Terms of Service</Link>
           </div>
           <div>
             <h4>Plans & Support</h4>
-            <a href="/login">Account</a>
-            <a href="/artist/dashboard">Artist Dashboard</a>
-            <a href="/about">Help Center</a>
-            <a href="/about">Contact</a>
+            <Link href="/login">Account</Link>
+            <Link href="/artist/dashboard">Artist Dashboard</Link>
+            <Link href="/about">Help Center</Link>
+            <Link href="/about">Contact</Link>
           </div>
         </div>
       </footer>

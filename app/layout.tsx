@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Navbar from "@/components/Navbar";
+import AdSenseScript from "@/components/AdSenseScript";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -51,18 +52,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <meta name="google-adsense-account" content="ca-pub-1205290759053687" />
 
         <link rel="preconnect" href="https://connecttoyourcity.com" />
-        
-        {/* 2. Hardcoded HTML script for AdSense */}
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1205290759053687"
-          crossOrigin="anonymous"
-        ></script>
       </head>
-      <body 
+      <body
         className="min-h-full flex flex-col"
         style={{ backgroundColor: "#080A0D", margin: 0, padding: 0 }}
       >
+        {/* 2. AdSense script — skipped on /admin routes */}
+        <AdSenseScript />
         <Navbar />
         {children}
       </body>

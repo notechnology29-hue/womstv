@@ -20,7 +20,7 @@ export async function login(formData) {
   }
 
   revalidatePath("/", "layout");
-  redirect("/artist/submit");
+  redirect("/submit");
 }
 
 export async function signup(formData) {
@@ -39,5 +39,5 @@ export async function signup(formData) {
   }
 
   revalidatePath("/", "layout");
-  redirect("/artist/submit");
+  redirect("/submit");
 }

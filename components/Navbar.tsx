@@ -1,18 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentUserId } from "@/lib/supabase/auth";
 
 export default async function Navbar() {
-  // 1. Check for an active session via the cookie-aware SSR client
-  let user = null;
-
-  try {
-    const supabase = await createClient();
-    const { data } = await supabase.auth.getUser();
-    user = data?.user;
-  } catch (error) {
-    console.error("Error fetching user:", error);
-  }
+  // Shared, per-request session check (also reused by the page being rendered).
+  const user = await getCurrentUserId();
 
   return (
     <>

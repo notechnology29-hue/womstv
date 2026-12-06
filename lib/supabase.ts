@@ -1,4 +1,9 @@
+import { cache } from "react";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
+
+// Columns the homepage hero renders.
+const SHOW_COLUMNS =
+  "id, slug, title, mux_playback_id, poster_url, description, meta, tags, cast_member, director";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey =
@@ -75,25 +80,15 @@ export async function fetchHeroShow() {
     return fallbackShow;
   }
 
-  const { data: pick } = await supabase
+  // One query: the featured show sorts first, otherwise the newest wins.
+  const { data: row } = await supabase
     .from("shows")
-    .select("*")
+    .select(SHOW_COLUMNS)
     .eq("status", "published")
-    .eq("is_featured", true)
+    .order("is_featured", { ascending: false })
+    .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-
-  const row =
-    pick ??
-    (
-      await supabase
-        .from("shows")
-        .select("*")
-        .eq("status", "published")
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle()
-    ).data;
 
   if (!row) {
     return fallbackShow;
@@ -112,78 +107,148 @@ export async function fetchHeroShow() {
   };
 }
 
-export async function fetchShowById(idOrSlug: string) {
-  if (!supabase || !idOrSlug) {
-    return { ...fallbackShow, id: idOrSlug || "unknown" };
+// Groups entries by day label ("Today" / "Tomorrow" / weekday) for /schedule.
+export async function fetchScheduleEntries() {
+  if (!supabase) {
+    return [];
   }
+
+  const { data, error } = await supabase
+    .from("schedule_entries")
+    .select("*")
+    .order("air_date", { ascending: true })
+    .order("sort_time", { ascending: true });
+
+  if (error || !data || data.length === 0) {
+    return [];
+  }
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const tomorrowStr = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+
+  const groups = new Map();
+  for (const row of data) {
+    const label =
+      row.air_date === todayStr
+        ? "Today"
+        : row.air_date === tomorrowStr
+        ? "Tomorrow"
+        : new Date(`${row.air_date}T00:00:00`).toLocaleDateString(undefined, {
+            weekday: "long",
+            month: "short",
+            day: "numeric",
+          });
+
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push({
+      id: row.id,
+      time: row.air_time,
+      type: row.type,
+      title: row.title,
+      description: row.description,
+      duration: row.duration_minutes,
+    });
+  }
+
+  return Array.from(groups.entries()).map(([date, events]) => ({ date, events }));
+}
+
+// Powers the homepage "Tonight's Schedule" widget.
+export async function fetchTonightSchedule(limit = 4) {
+  if (!supabase) {
+    return [];
+  }
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+
+  const { data, error } = await supabase
+    .from("schedule_entries")
+    .select("air_time, title")
+    .eq("air_date", todayStr)
+    .order("sort_time", { ascending: true })
+    .limit(limit);
+
+  if (error || !data) {
+    return [];
+  }
+
+  return data.map((row) => ({ time: row.air_time, show: row.title }));
+}
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Placeholder ids the homepage/catalog link to when the database is empty.
+const PLACEHOLDER_IDS = new Set([fallbackShow.id, ...fallbackFeaturedShows.map((show) => show.id)]);
+
+type ShowRow = {
+  id: string;
+  slug: string | null;
+  title: string | null;
+  mux_playback_id: string | null;
+  description: string | null;
+  meta: string | null;
+  tags: string[] | null;
+  cast_member: string[] | null;
+  director: string | null;
+};
+
+// Only plain, serializable fields are returned (no Date objects), since the
+// result is passed from a Server Component to the client-side player.
+function toWatchShow(row: ShowRow) {
+  return {
+    id: row.slug ?? row.id,
+    title: row.title ?? fallbackShow.title,
+    muxPlaybackId: row.mux_playback_id ?? fallbackShow.muxPlaybackId,
+    description: row.description ?? fallbackShow.description,
+    meta: row.meta ?? fallbackShow.meta,
+    tags: Array.isArray(row.tags) ? row.tags : fallbackShow.tags,
+    cast: Array.isArray(row.cast_member) ? row.cast_member : fallbackShow.cast,
+    director: row.director ?? fallbackShow.director,
+  };
+}
+
+// Looks a show up by slug or UUID in a single query. Returns null for unknown
+// shows so the page can 404. Wrapped in React cache() so generateMetadata and
+// the page share one lookup per request instead of querying twice.
+export const fetchShowById = cache(async (rawIdOrSlug: string) => {
+  if (!rawIdOrSlug) return null;
 
   // Next.js doesn't always URL-decode dynamic route segments (e.g. slugs
   // with spaces arrive as "Wicked%20Awesome%20Comedy"), so decode explicitly
   // or the slug lookup below silently never matches.
-  idOrSlug = decodeURIComponent(idOrSlug);
+  let idOrSlug = rawIdOrSlug;
+  try {
+    idOrSlug = decodeURIComponent(rawIdOrSlug);
+  } catch {
+    // Malformed escape sequence — use the raw value.
+  }
 
-  // First try to find by slug
-  const bySlug = await supabase
+  if (!supabase) {
+    return { ...fallbackShow, id: idOrSlug };
+  }
+
+  let query = supabase
     .from("shows")
-    .select("*")
-    .eq("slug", idOrSlug)
-    .single();
+    .select("id, slug, title, mux_playback_id, description, meta, tags, cast_member, director");
 
-  if (bySlug.data) {
-    return {
-      id: bySlug.data.slug ?? bySlug.data.id,
-      title: bySlug.data.title ?? fallbackShow.title,
-      muxPlaybackId:
-        bySlug.data.mux_playback_id ??
-        bySlug.data.muxPlaybackId ??
-        fallbackShow.muxPlaybackId,
-      description: bySlug.data.description ?? fallbackShow.description,
-      meta: bySlug.data.meta ?? fallbackShow.meta,
-      tags: Array.isArray(bySlug.data.tags) ? bySlug.data.tags : fallbackShow.tags,
-      cast: Array.isArray(bySlug.data.cast_member) ? bySlug.data.cast_member : fallbackShow.cast,
-      director: bySlug.data.director ?? fallbackShow.director,
-      // Explicitly exclude Date fields to ensure serializability for Server->Client transmission
-    };
+  // UUIDs are safe to interpolate into an or() filter; anything else is
+  // matched as a slug with a parameterised eq().
+  query = UUID_PATTERN.test(idOrSlug)
+    ? query.or(`slug.eq.${idOrSlug},id.eq.${idOrSlug}`)
+    : query.eq("slug", idOrSlug);
+
+  const { data, error } = await query.limit(1).maybeSingle();
+
+  if (error) {
+    console.error(`Show lookup failed for "${idOrSlug}":`, error.message);
   }
 
-  // If slug lookup didn't find anything, don't try UUID lookup if it's not a valid UUID
-  // Check if idOrSlug looks like a UUID (simple heuristic: contains hyphens and is the right length)
-  const isLikelyUuid = idOrSlug.includes("-") && idOrSlug.length > 30;
-  
-  if (!isLikelyUuid) {
-    // Not a UUID, return fallback
-    console.log(`Show not found by slug "${idOrSlug}", returning fallback data`);
+  if (data) return toWatchShow(data as ShowRow);
+
+  // Keep the demo placeholder pages working while the catalog is empty.
+  if (PLACEHOLDER_IDS.has(idOrSlug)) {
     return { ...fallbackShow, id: idOrSlug };
   }
 
-  // Try by UUID ID as fallback
-  const byId = await supabase
-    .from("shows")
-    .select("*")
-    .eq("id", idOrSlug)
-    .single();
-
-  if (byId.error) {
-    console.log(`Show not found by ID "${idOrSlug}", using fallback data`);
-    return { ...fallbackShow, id: idOrSlug };
-  }
-
-  if (!byId.data) {
-    return { ...fallbackShow, id: idOrSlug };
-  }
-
-  return {
-    id: byId.data.slug ?? byId.data.id,
-    title: byId.data.title ?? fallbackShow.title,
-    muxPlaybackId:
-      byId.data.mux_playback_id ??
-      byId.data.muxPlaybackId ??
-      fallbackShow.muxPlaybackId,
-    description: byId.data.description ?? fallbackShow.description,
-    meta: byId.data.meta ?? fallbackShow.meta,
-    tags: Array.isArray(byId.data.tags) ? byId.data.tags : fallbackShow.tags,
-    cast: Array.isArray(byId.data.cast_member) ? byId.data.cast_member : fallbackShow.cast,
-    director: byId.data.director ?? fallbackShow.director,
-    // Explicitly exclude Date fields to ensure serializability for Server->Client transmission
-  };
-}
+  return null;
+});

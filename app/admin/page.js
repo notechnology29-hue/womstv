@@ -1,42 +1,33 @@
-import { createClient } from "@/lib/supabase/server";
+import { getAdminStatus } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import AdminQueue from "./AdminQueue";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboard() {
-  const supabase = await createClient();
+  const { userId, isAdmin } = await getAdminStatus();
+  if (!userId || !isAdmin) redirect("/admin/login"); // Non-admins go back to the admin login, not the homepage
 
-  // 1. Authenticate user
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/admin/login");
-
-  // 2. Verify Admin Role
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-
-  if (!profile || profile.role !== "admin") {
-    redirect("/admin/login"); // Kick non-admins back to the admin login instead of the homepage
-  }
-
-  // 3. Fetch queues with the service-role client — admins need to see every
-  // creator's pending/published rows, not just their own (RLS only exposes
-  // published shows + a user's own rows to the anon/authenticated client).
+  // Fetch both queues in parallel with the service-role client — admins need
+  // to see every creator's pending/published rows, not just their own (RLS
+  // only exposes published shows + a user's own rows to the authenticated
+  // client). Only the columns AdminQueue renders are selected.
   const admin = createAdminClient();
 
-  const { data: pendingShows } = await admin
-    .from("shows")
-    .select("*")
-    .eq("status", "pending")
-    .order("created_at", { ascending: false });
-
-  const { data: publishedShows } = await admin
-    .from("shows")
-    .select("*")
-    .eq("status", "published")
-    .order("created_at", { ascending: false });
+  const [{ data: pendingShows }, { data: publishedShows }] = await Promise.all([
+    admin
+      .from("shows")
+      .select("id, title, description, genre, created_at, mux_playback_id")
+      .eq("status", "pending")
+      .order("created_at", { ascending: false }),
+    admin
+      .from("shows")
+      .select("id, title, genre, poster_url, is_featured")
+      .eq("status", "published")
+      .order("created_at", { ascending: false }),
+  ]);
 
   return (
     <main className="page-shell" style={{ paddingTop: "60px" }}>
@@ -45,6 +36,9 @@ export default async function AdminDashboard() {
         <p style={{ color: "var(--wom-metallic-silver)" }}>
           Review pending artist uploads and control which show leads the homepage.
         </p>
+        <Link href="/admin/schedule" className="secondary-btn" style={{ display: "inline-block", marginTop: "10px" }}>
+          📅 Manage Programming Guide
+        </Link>
       </div>
 
       <AdminQueue pendingShows={pendingShows ?? []} publishedShows={publishedShows ?? []} />

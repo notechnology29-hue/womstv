@@ -11,7 +11,7 @@ export default function PrivacyPage() {
       <p>Last updated: January 2026</p>
 
       <p>
-        Word of Mouth Television ("we", "us", or "our") respects your privacy and is
+        Word of Mouth Television (&quot;we&quot;, &quot;us&quot;, or &quot;our&quot;) respects your privacy and is
         committed to protecting the personal information you share with us while using
         our streaming platform. This policy explains what information we collect, how
         we use it, and the choices available to you.
