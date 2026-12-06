@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { fetchFeaturedShows, fetchHeroShow } from "@/lib/supabase";
 import { generateThumbnail } from "@/lib/thumbnail";
+import SiteIntro from "@/components/SiteIntro";
 
 const localArtists = [
   { name: "Lena Hart", region: "Brooklyn, NY", tag: "Indie Folk" },
@@ -40,6 +41,7 @@ export default async function Home() {
 
   return (
     <>
+      <SiteIntro />
       <main className="page-shell">
         <section
           className="hero"
