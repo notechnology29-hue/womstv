@@ -73,7 +73,7 @@ export async function createUploadTicket(formData) {
     const upload = await muxClient.video.uploads.create({
       new_asset_settings: {
         playback_policy: ["public"],
-        mp4_support: "standard",
+        static_renditions: [{ resolution: "highest" }],
       },
       cors_origin: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
     });
