@@ -22,7 +22,7 @@ export async function createUploadTicket(formData) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    throw new Error("You must be logged in to submit a show.");
+    return { error: "You must be logged in to submit a show." };
   }
 
   const title = formData.get("title")?.toString().trim() || "Untitled Submission";
@@ -40,7 +40,8 @@ export async function createUploadTicket(formData) {
   const tokenSecret = process.env.MUX_TOKEN_SECRET;
 
   if (!tokenId || !tokenSecret) {
-    throw new Error("Mux credentials are not configured");
+    console.error("Mux credentials are not configured");
+    return { error: "Video uploads are not configured. Please contact support." };
   }
 
   // 1. Create the row first so we have an id to correlate with Mux.
@@ -62,7 +63,7 @@ export async function createUploadTicket(formData) {
 
   if (insertError || !show) {
     console.error("Database insert failed:", insertError);
-    throw new Error("Failed to save your submission. Please try again.");
+    return { error: "Failed to save your submission. Please try again or contact support." };
   }
 
   try {
@@ -84,11 +85,11 @@ export async function createUploadTicket(formData) {
     revalidatePath("/artist/dashboard");
     revalidatePath("/admin");
 
-    return upload.url;
+    return { uploadUrl: upload.url };
   } catch (err) {
     console.error("Mux ticket creation failed:", err);
     // Roll back the placeholder row so it doesn't linger as an orphaned pending show.
     await supabase.from("shows").delete().eq("id", show.id);
-    throw new Error(`Failed to initialize upload: ${err.message}`);
+    return { error: "Failed to initialize video upload. Please try again or contact support." };
   }
 }

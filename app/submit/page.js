@@ -36,7 +36,12 @@ export default function SubmitPage() {
       formData.append("cast", cast);
 
       // Creates the pending Supabase row + asks Mux for a direct upload URL.
-      const uploadUrl = await createUploadTicket(formData);
+      const { uploadUrl, error } = await createUploadTicket(formData);
+      if (error) {
+        setStatus("error");
+        setErrorMessage(error);
+        return;
+      }
 
       const uploadResponse = await fetch(uploadUrl, {
         method: "PUT",
