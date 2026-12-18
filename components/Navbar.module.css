@@ -1,0 +1,219 @@
+/* ---------- Top bar (fixed on desktop, slim brand bar on phones) ---------- */
+.topBar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 900;
+  padding: 14px 20px 0;
+  pointer-events: none;
+}
+
+.topInner {
+  pointer-events: auto;
+  max-width: 1360px;
+  height: 64px;
+  margin: 0 auto;
+  padding: 0 10px 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-fill-strong);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  box-shadow: var(--glass-shadow);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+
+.brand em {
+  font-style: normal;
+  color: var(--wom-cyan-blue);
+}
+
+.logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+.desktopLinks {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.desktopLink {
+  padding: 8px 18px;
+  border-radius: 999px;
+  color: var(--wom-metallic-silver);
+  font-size: 0.92rem;
+  font-weight: 600;
+  transition: color 0.2s ease, background-color 0.3s var(--ease-liquid), box-shadow 0.3s var(--ease-liquid);
+}
+
+.desktopLink:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.desktopLink[aria-current="page"] {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.signInBtn,
+.accountBtn {
+  padding: 9px 20px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: transform 0.3s var(--ease-liquid), filter 0.2s ease;
+}
+
+.signInBtn {
+  color: #03121c;
+  background: linear-gradient(180deg, #5fe3ff 0%, #20d5ff 55%, #12b4e0 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 8px 24px -8px rgba(32, 213, 255, 0.7);
+}
+
+.accountBtn {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--glass-border);
+}
+
+.signInBtn:hover,
+.accountBtn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+/* ---------- Bottom tab bar (phones only) ---------- */
+.tabBar {
+  display: none;
+}
+
+.icon {
+  width: 23px;
+  height: 23px;
+}
+
+/* Phones and tablets only (touch screens): a desktop browser keeps the fixed top bar at any width. */
+@media (max-width: 767px) and (hover: none), (max-width: 767px) and (pointer: coarse) {
+  .topBar {
+    position: absolute;
+    padding: 10px 12px 0;
+  }
+
+  .topInner {
+    height: 52px;
+    padding: 0 14px;
+    justify-content: center;
+  }
+
+  .brand {
+    font-size: 1.15rem;
+  }
+
+  .logo {
+    width: 28px;
+    height: 28px;
+  }
+
+  /* Everything else lives in the tab bar on phones. */
+  .desktopLinks,
+  .signInBtn,
+  .accountBtn {
+    display: none;
+  }
+
+  .tabBar {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 900;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px;
+    border-radius: 26px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-fill-strong);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    backdrop-filter: blur(26px) saturate(180%);
+    box-shadow: var(--glass-shadow), 0 -8px 30px -12px rgba(0, 0, 0, 0.6);
+  }
+
+  .tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 54px;
+    border-radius: 20px;
+    color: var(--wom-metallic-silver);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.2s ease, background-color 0.3s var(--ease-liquid), transform 0.2s var(--ease-liquid);
+  }
+
+  .tab:active {
+    transform: scale(0.94);
+  }
+
+  .tab[aria-current="page"] {
+    color: #fff;
+    background: rgba(32, 213, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+
+  .tab[aria-current="page"] .icon {
+    color: var(--wom-cyan-blue);
+  }
+}
+
+/* Narrow desktop windows: keep the fixed top bar, just tighten it. */
+@media (max-width: 767px) and (hover: hover) and (pointer: fine) {
+  .topBar {
+    padding: 10px 10px 0;
+  }
+
+  .topInner {
+    padding: 0 8px 0 12px;
+    gap: 8px;
+  }
+
+  .brand span {
+    display: none;
+  }
+
+  .desktopLink {
+    padding: 7px 10px;
+    font-size: 0.85rem;
+  }
+
+  .signInBtn,
+  .accountBtn {
+    padding: 8px 14px;
+    font-size: 0.85rem;
+  }
+}

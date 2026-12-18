@@ -70,6 +70,19 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Room for the fixed navigation: a top bar on desktop, a bottom tab bar on
+   phones (plus the home-indicator area on notched phones). */
+body {
+  padding-top: 92px;
+}
+
+@media (max-width: 767px) and (hover: none), (max-width: 767px) and (pointer: coarse) {
+  body {
+    padding-top: 72px;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}
+
 /* Ambient light behind the glass: soft brand-colored orbs that slowly drift,
    so translucent panels have color to refract. */
 body::before,
@@ -874,3 +887,305 @@ button {
   .live-player-container > div:first-child {
     justify-content: center;
   }
+/* =====================================================================
+   Modern refresh — layered on top of the base styles above.
+   ===================================================================== */
+
+body {
+  font-size: 16px;
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+}
+
+.page-shell {
+  width: min(1320px, calc(100% - 2.5rem));
+}
+
+/* Hero: cinematic, content anchored bottom-left, two clear actions. */
+.hero {
+  min-height: min(78vh, 680px);
+  margin-top: 0.5rem;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  background:
+    linear-gradient(90deg, rgba(4, 6, 10, 0.85) 0%, rgba(4, 6, 10, 0.35) 55%, rgba(4, 6, 10, 0) 100%),
+    linear-gradient(0deg, rgba(4, 6, 10, 0.9) 0%, rgba(4, 6, 10, 0) 55%),
+    url("https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1600&q=80") center/cover no-repeat;
+}
+
+.hero-content h1 {
+  font-size: clamp(2.6rem, 6vw, 5.2rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-weight: 800;
+}
+
+.hero-copy {
+  color: rgba(255, 255, 255, 0.78);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.hero-actions .secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.9rem 1.5rem;
+}
+
+/* Section headers: title left, "see all" right. */
+.content-section {
+  padding: clamp(2.25rem, 5vw, 3.5rem) 0 0.5rem;
+}
+
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.1rem;
+}
+
+.section-heading h2 {
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  letter-spacing: -0.03em;
+}
+
+.see-all {
+  flex-shrink: 0;
+  color: var(--wom-cyan-blue);
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: opacity 0.2s ease;
+}
+
+.see-all:hover {
+  opacity: 0.75;
+}
+
+/* Cards: true 16:9 artwork, tighter text. */
+.thumbnail {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.card-info {
+  padding: 0.9rem 1rem 1.05rem;
+}
+
+.card-info h3 {
+  font-size: 1.02rem;
+  letter-spacing: -0.015em;
+}
+
+.card-info p {
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Genres: compact glass tiles; a swipeable row of chips on phones. */
+.genre-grid {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.75rem;
+}
+
+.genre-card {
+  min-height: 88px;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+
+/* Artist call-to-action */
+.community-panel {
+  margin-top: clamp(2.25rem, 5vw, 3.5rem);
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  background:
+    radial-gradient(90% 120% at 0% 0%, rgba(8, 123, 255, 0.28), transparent 60%),
+    var(--glass-fill);
+}
+
+.community-note {
+  margin: 0.9rem 0 0 !important;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+
+/* Live section */
+.live-player-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: stretch;
+  text-align: left;
+}
+
+.live-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.live-heading h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  letter-spacing: -0.03em;
+}
+
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 77, 77, 0.35);
+  background: rgba(255, 77, 77, 0.12);
+  color: #ff6b6b;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff4d4d;
+  box-shadow: 0 0 0 0 rgba(255, 77, 77, 0.7);
+  animation: live-pulse 1.8s ease-out infinite;
+}
+
+@keyframes live-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 77, 77, 0.7); }
+  80%, 100% { box-shadow: 0 0 0 8px rgba(255, 77, 77, 0); }
+}
+
+.live-frame {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-inset);
+  box-shadow: var(--glass-shadow);
+}
+
+.live-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.live-caption {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Footer */
+.site-footer {
+  margin-top: 3rem;
+}
+
+.brand-mark {
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.brand-mark span {
+  color: var(--wom-cyan-blue);
+}
+
+/* Sections ease in as they scroll into view (where supported). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .content-section,
+    .community-panel,
+    .live-section,
+    .plan-section {
+      animation: section-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+@keyframes section-rise {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Simple centered card for gate/notice pages (e.g. /submit). */
+.gate-shell {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+}
+
+.gate-card {
+  max-width: 520px;
+  padding: 2.25rem;
+  text-align: center;
+}
+
+.gate-card h1 {
+  margin: 0 0 0.75rem;
+  font-size: 1.9rem;
+}
+
+.gate-card p {
+  color: rgba(255, 255, 255, 0.72);
+  margin: 0 0 1.5rem;
+}
+
+@media (max-width: 767px) {
+  .page-shell {
+    width: calc(100% - 1.5rem);
+  }
+
+  .hero {
+    min-height: 540px;
+    background:
+      linear-gradient(0deg, rgba(4, 6, 10, 0.95) 0%, rgba(4, 6, 10, 0.4) 60%, rgba(4, 6, 10, 0.15) 100%),
+      url("https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=900&q=80") center/cover no-repeat;
+  }
+
+  .hero-actions > * {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .genre-grid {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -0.75rem;
+    padding: 0.25rem 0.75rem 0.75rem;
+    scroll-snap-type: x mandatory;
+  }
+
+  .genre-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .genre-card {
+    flex: 0 0 auto;
+    min-height: 0;
+    padding: 0.7rem 1.2rem;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    scroll-snap-align: start;
+  }
+
+  .site-footer {
+    margin-bottom: 0;
+  }
+}

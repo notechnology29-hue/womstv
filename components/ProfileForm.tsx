@@ -21,7 +21,7 @@ export default function ProfileForm({ profile, artist = false }: { profile: Prof
         <>
           <label className={styles.field}>
             Artist type
-            <select className={styles.input} name="artist_type" defaultValue={profile.artist_type ?? ""}>
+            <select className={styles.input} name="artist_type" defaultValue={profile.artist_type ?? ""} required>
               <option value="">Select a type</option>
               {artistTypes.map((type) => <option key={type} value={type}>{type}</option>)}
             </select>
@@ -29,7 +29,7 @@ export default function ProfileForm({ profile, artist = false }: { profile: Prof
           <label className={styles.field}>
             Bio <span className={styles.muted}>{bio.length}/500</span>
             <textarea className={`${styles.input} ${styles.textarea}`} name="bio" value={bio}
-              onChange={(event) => setBio(event.target.value)} maxLength={500} />
+              onChange={(event) => setBio(event.target.value)} maxLength={500} required />
           </label>
         </>
       )}

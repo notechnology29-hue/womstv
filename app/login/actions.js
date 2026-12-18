@@ -52,5 +52,6 @@ export async function signup(formData) {
 
   if (!data.session) return { message: "Check your email to confirm your account, then sign in." };
   revalidatePath("/", "layout");
-  redirect(safeNext(formData.get("next")));
+  // New artists finish their profile first; uploading is blocked until they do.
+  redirect(role === "artist" ? "/artist?tab=profile&complete=upload" : safeNext(formData.get("next")));
 }

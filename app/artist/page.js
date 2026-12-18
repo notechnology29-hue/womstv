@@ -6,6 +6,7 @@ import ProfileForm from "@/components/ProfileForm";
 import styles from "@/components/Dashboard.module.css";
 import profileStyles from "@/components/Profile.module.css";
 import { getCurrentUserId } from "@/lib/supabase/auth";
+import { missingArtistFields } from "@/lib/artistProfile";
 import { createClient } from "@/lib/supabase/server";
 
 const tabs = [{ id: "videos", label: "My videos" }, { id: "analytics", label: "Analytics" }, { id: "profile", label: "Profile" }];
@@ -19,8 +20,10 @@ function showStatus(show) {
 export default async function ArtistPage({ searchParams }) {
   const userId = await getCurrentUserId();
   if (!userId) redirect("/login?next=%2Fartist");
-  const requested = (await searchParams)?.tab;
+  const params = (await searchParams) ?? {};
+  const requested = params.tab;
   const tab = tabs.some((item) => item.id === requested) ? requested : "videos";
+  const fromUpload = params.complete === "upload";
   const supabase = await createClient();
 
   const [profileResult, showsResult, metricsResult, dailyResult, summaryResult, presetsResult] = await Promise.all([
@@ -41,6 +44,10 @@ export default async function ArtistPage({ searchParams }) {
     return <main className={styles.shell}><h1>Artist dashboard</h1><p className={styles.muted}>An artist account is required to manage submissions.</p><Link className={styles.link} href="/profile">Your profile</Link></main>;
   }
 
+  // Artists must finish their profile before they can upload (admins are exempt).
+  const missing = profile.role === "admin" ? [] : missingArtistFields(profile);
+  const profileComplete = missing.length === 0;
+
   const metrics = metricsResult.data ?? [];
   const metricByShow = new Map(metrics.map((item) => [item.show_id, item]));
   const analyticsError = metricsResult.error || dailyResult.error || summaryResult.error;
@@ -49,7 +56,9 @@ export default async function ArtistPage({ searchParams }) {
     <main className={styles.shell}>
       <header className={styles.header}>
         <div><h1>Artist dashboard</h1><span className={styles.muted}>{profile.display_name || "Your creative work"}</span></div>
-        <Link className={styles.button} href="/submit">Upload video</Link>
+        {profileComplete
+          ? <Link className={styles.button} href="/submit">Upload video</Link>
+          : <Link className={styles.button} href="/artist?tab=profile">Complete profile to upload</Link>}
       </header>
       <nav className={styles.tabs} aria-label="Artist dashboard">
         {tabs.map((item) => <Link key={item.id} className={styles.tab} aria-current={tab === item.id ? "page" : undefined} href={`/artist?tab=${item.id}`}>{item.label}</Link>)}
@@ -70,6 +79,17 @@ export default async function ArtistPage({ searchParams }) {
       )}
       {tab === "analytics" && (analyticsError ? <p className={styles.empty}>Analytics are temporarily unavailable.</p> : <AnalyticsPanel metrics={metrics} daily={dailyResult.data ?? []} uniqueViewers={summaryResult.data?.[0]?.unique_viewers ?? 0} />)}
       {tab === "profile" && <>
+        {!profileComplete && (
+          <p role="status" className={styles.notice}>
+            {fromUpload ? "Before you upload, finish your artist profile. " : "Your profile is incomplete. "}
+            Still needed: {missing.join(", ")}.
+          </p>
+        )}
+        {profileComplete && fromUpload && (
+          <p role="status" className={styles.notice}>
+            Your profile is complete. <Link className={styles.link} href="/submit">Continue to upload &rarr;</Link>
+          </p>
+        )}
         <section className={profileStyles.section}><h2>Artist details</h2><ProfileForm profile={profile} artist /></section>
         <section className={profileStyles.section}><h2>Avatar</h2>{presetsResult.error ? <p className={profileStyles.feedback}>Avatars are temporarily unavailable.</p> : <AvatarPicker presets={presetsResult.data ?? []} currentAvatar={profile.avatar_url} />}</section>
       </>}

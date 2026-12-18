@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import AdSenseScript from "@/components/AdSenseScript";
@@ -15,6 +15,12 @@ const geistMono = Geist_Mono({
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://womstv.vercel.app";
+
+// viewport-fit=cover lets the bottom tab bar sit above the iPhone home indicator.
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#04060a",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -55,7 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body
         className="min-h-full flex flex-col"
-        style={{ backgroundColor: "#080A0D", margin: 0, padding: 0 }}
+        style={{ backgroundColor: "#04060a", margin: 0 }}
       >
         {/* 2. AdSense script — skipped on /admin routes */}
         <AdSenseScript />

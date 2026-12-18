@@ -28,4 +28,4 @@
 .itemDetails { min-width: 0; flex: 1; overflow-wrap: anywhere; }
 .filter { display: flex; gap: .75rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .input { background: var(--glass-inset); color: #fff; border: 1px solid rgba(255,255,255,.2); border-radius: var(--radius-sm); padding: .65rem; font: inherit; }
-.button { border: 0; border-radius: var(--radius-sm); background: var(--wom-cyan-blue); color: #080a0d; font-weight: 700; padding: .65rem 1rem; cursor: pointer; }
+.button { border: 0; border-radius: var(--radius-sm); background: var(--wom-cyan-blue); color: #080a0d; font-weight: 700; padding: .65rem 1rem; cursor: pointer; }.notice { margin: 0 0 1.5rem; padding: .9rem 1.1rem; border-radius: var(--radius-md); border: 1px solid rgba(32,213,255,.35); background: rgba(32,213,255,.08); color: #e6faff; }

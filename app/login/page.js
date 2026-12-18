@@ -8,7 +8,9 @@ import DesktopQrLogin from "@/components/DesktopQrLogin";
 
 function LoginForm() {
   const searchParams = useSearchParams();
-  const [isLoginMode, setIsLoginMode] = useState(true);
+  // ?signup=artist (sent by /submit) opens sign-up with Artist preselected.
+  const artistSignup = searchParams.get("signup") === "artist";
+  const [isLoginMode, setIsLoginMode] = useState(!artistSignup);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [notice, setNotice] = useState("");
@@ -221,7 +223,7 @@ function LoginForm() {
 
             {!isLoginMode && <div className="form-group">
               <label htmlFor="role">Account type</label>
-              <select id="role" name="role" className="form-input" defaultValue="user">
+              <select id="role" name="role" className="form-input" defaultValue={artistSignup ? "artist" : "user"}>
                 <option value="user">Viewer</option>
                 <option value="artist">Artist</option>
               </select>

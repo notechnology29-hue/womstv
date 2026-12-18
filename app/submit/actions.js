@@ -2,6 +2,7 @@
 
 import Mux from "@mux/mux-node";
 import { createClient } from "@/lib/supabase/server";
+import { getUploadAccess } from "@/lib/artistProfile";
 import { revalidatePath } from "next/cache";
 
 function slugify(title) {
@@ -15,24 +16,17 @@ function slugify(title) {
 }
 
 export async function createUploadTicket(formData) {
+  // Same rule as the /submit page: signed-in artist with a complete profile.
+  const access = await getUploadAccess();
+  if (access.status === "signed-out") return { error: "You must be logged in to submit a show." };
+  if (access.status === "not-artist") return { error: "An artist account is required to submit a show." };
+  if (access.status === "incomplete") {
+    return { error: `Complete your artist profile before uploading (missing: ${access.missing.join(", ")}).` };
+  }
+  if (access.status !== "ready") return { error: "Could not verify your account. Please try again." };
+
   const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { error: "You must be logged in to submit a show." };
-  }
-
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
-  if (profileError || !profile || !["artist", "admin"].includes(profile.role)) {
-    return { error: "An artist account is required to submit a show." };
-  }
+  const user = { id: access.userId };
 
   const title = formData.get("title")?.toString().trim() || "Untitled Submission";
   const description = formData.get("description")?.toString().trim() || "";

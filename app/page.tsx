@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { fetchFeaturedShows, fetchHeroShow, fetchTonightSchedule } from "@/lib/supabase";
 import { generateThumbnail } from "@/lib/thumbnail";
@@ -64,27 +63,22 @@ export default async function Home() {
         >
           <div className="hero-overlay" />
           <div className="hero-content">
-            <Image
-              src="/logo.png"
-              alt="Word of Mouth Television"
-              width={96}
-              height={96}
-              className="hero-logo"
-              style={{ height: "auto" }}
-              priority
-            />
             <p className="eyebrow">Featured Indie Premiere</p>
             <h1>{heroShow.title}</h1>
             <p className="hero-copy">{heroShow.description}</p>
-            <Link href={`/shows/${heroShow.id}`} className="primary-btn" style={{ display: "inline-flex" }}>
-              ▶ Watch Now
+            <div className="hero-actions">
+              <Link href={`/shows/${heroShow.id}`} className="primary-btn">
+              ▶ Watch now
             </Link>
+              <Link href="/shows" className="secondary-btn">Browse catalog</Link>
+            </div>
           </div>
         </section>
 
         <section className="content-section">
           <div className="section-heading">
             <h2>Continue Watching</h2>
+            <Link href="/shows" className="see-all">See all →</Link>
           </div>
           <div className="video-row">
             {featuredTitles.map((item) => (
@@ -107,7 +101,8 @@ export default async function Home() {
               Upload your work, review submissions, and connect with a community built
               around independent voices.
             </p>
-            <Link href="/artist" className="primary-btn">Enter Artist Portal</Link>
+            <Link href="/submit" className="primary-btn">Start uploading</Link>
+            <p className="community-note">New artists sign up and complete a short profile before their first upload.</p>
           </div>
           <div className="ad-slot" aria-hidden="true" />
         </section>
@@ -133,10 +128,11 @@ export default async function Home() {
         <section className="content-section">
           <div className="section-heading">
             <h2>Explore by Genre</h2>
+            <Link href="/shows" className="see-all">Browse all →</Link>
           </div>
-          <div className="genre-grid">
+          <div className="genre-grid" role="list">
             {genres.map((genre, index) => (
-              <div key={genre} className="genre-card" style={{ animationDelay: `${index * 80}ms` }}>
+              <div key={genre} role="listitem" className="genre-card" style={{ animationDelay: `${index * 60}ms` }}>
                 {genre}
               </div>
             ))}
@@ -144,33 +140,14 @@ export default async function Home() {
         </section>
 
         <section className="live-section">
-          <div className="live-player-container" style={{ flex: 1, display: "flex", flexDirection: "column", gap: "15px" }}>
+          <div className="live-player-container">
             
-            <div style={{ display: "flex", alignItems: "center", gap: "15px" }}>
-              <span style={{ 
-                backgroundColor: "rgba(255, 77, 77, 0.1)", 
-                color: "#ff4d4d", 
-                padding: "6px 12px", 
-                borderRadius: "4px", 
-                fontSize: "0.85rem", 
-                fontWeight: "bold", 
-                textTransform: "uppercase",
-                border: "1px solid rgba(255, 77, 77, 0.2)"
-              }}>
-                ● Live Now
-              </span>
-              <h3 style={{ margin: 0, fontSize: "1.8rem" }}>Word of Mouth Live</h3>
+            <div className="live-heading">
+              <span className="live-pill"><span className="live-dot" aria-hidden="true" />Live now</span>
+              <h2>Word of Mouth Live</h2>
             </div>
 
-            <div style={{ 
-              aspectRatio: "16/9", 
-              width: "100%", 
-              background: "var(--glass-inset)",
-              borderRadius: "var(--radius-lg)", 
-              overflow: "hidden", 
-              border: "1px solid var(--glass-border)",
-              boxShadow: "var(--glass-shadow)"
-            }}>
+            <div className="live-frame">
               <iframe
                 src={embedUrl}
                 title="Word of Mouth Live Stream"
@@ -181,7 +158,7 @@ export default async function Home() {
               />
             </div>
             
-            <p style={{ color: "#AEB8C4", margin: 0, fontSize: "1.1rem" }}>
+            <p className="live-caption">
               Streaming conversations, interviews, and local premieres.
             </p>
           </div>
@@ -240,7 +217,7 @@ export default async function Home() {
 
       <footer className="site-footer">
         <div className="footer-brand">
-          <div className="brand-mark">WORD OF MOUTH</div>
+          <div className="brand-mark">Word of Mouth<span>.</span></div>
           <p>Streaming the stories and artists shaping your community.</p>
         </div>
 
