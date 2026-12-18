@@ -6,7 +6,7 @@
   --wom-jet-black: #080a0d;
   --wom-bright-white: #ffffff;
   --wom-cyan-blue: #20d5ff;
-  --wom-metallic-silver: #d3dbe4; /* brightened for readability */
+  --wom-metallic-silver: #aeb8c4;
   --border-soft: rgba(255, 255, 255, 0.1);
 
   /* ---- Liquid glass design tokens ---- */
@@ -920,7 +920,7 @@ body {
 }
 
 .hero-copy {
-  color: rgba(255, 255, 255, 0.86);
+  color: rgba(255, 255, 255, 0.78);
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -986,7 +986,7 @@ body {
 
 .card-info p {
   font-size: 0.88rem;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.6);
 }
 
 /* Genres: compact glass tiles; a swipeable row of chips on phones. */
@@ -1013,7 +1013,7 @@ body {
 .community-note {
   margin: 0.9rem 0 0 !important;
   font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.78) !important;
+  color: rgba(255, 255, 255, 0.55) !important;
 }
 
 /* Live section */
@@ -1085,7 +1085,7 @@ body {
 
 .live-caption {
   margin: 0;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.6);
 }
 
 /* Footer */
@@ -1187,105 +1187,5 @@ body {
 
   .site-footer {
     margin-bottom: 0;
-  }
-}
-
-/* =====================================================================
-   Readable text. Long-form and scannable content (cards, lists, forms,
-   tables, schedules, footer) stays left-aligned; only short "moments"
-   (calls to action, section intros, sign-in and notice cards) are centered.
-   ===================================================================== */
-
-/* Slightly larger base size; every rem-based size scales with it. */
-html {
-  font-size: 106.25%; /* 17px */
-}
-
-body {
-  line-height: 1.6;
-  letter-spacing: 0;
-}
-
-h1, h2, h3, h4 {
-  line-height: 1.15;
-  text-wrap: balance;
-}
-
-p {
-  text-wrap: pretty;
-}
-
-/* Comfortable line length for running text. */
-main p {
-  max-width: 68ch;
-}
-
-/* Secondary text: brighter than before, still clearly secondary. */
-.card-info p,
-.hero-copy,
-.live-caption {
-  color: rgba(255, 255, 255, 0.78);
-}
-
-/* Small labels never drop below a readable size. */
-.eyebrow,
-.tag,
-.card-info p,
-main [class*="badge"],
-main [class*="muted"] {
-  font-size: max(0.8rem, 13px);
-}
-
-.eyebrow {
-  letter-spacing: 0.12em;
-}
-
-main label {
-  color: rgba(255, 255, 255, 0.92);
-  font-weight: 600;
-}
-
-::placeholder {
-  color: rgba(255, 255, 255, 0.5);
-}
-
-/* Centered moments: the artist call to action and the plan intro. */
-.community-panel {
-  grid-template-columns: 1fr;
-  justify-items: center;
-  text-align: center;
-}
-
-.community-panel p {
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.community-panel .ad-slot:empty {
-  display: none;
-}
-
-.plan-copy {
-  text-align: center;
-}
-
-.plan-copy h2 {
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.gate-card p {
-  margin-left: auto;
-  margin-right: auto;
-}
-
-@media (max-width: 767px) {
-  html {
-    font-size: 100%; /* 16px on phones */
-  }
-
-  /* Plan cards stack on phones so their text isn't squeezed. */
-  .plan-grid {
-    grid-template-columns: 1fr;
   }
 }
