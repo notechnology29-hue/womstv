@@ -4,7 +4,7 @@
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { login, signup } from "./actions";
-import QrLoginPanel from "@/components/QrLoginPanel";
+import DesktopQrLogin from "@/components/DesktopQrLogin";
 
 function LoginForm() {
   const searchParams = useSearchParams();
@@ -254,7 +254,7 @@ function LoginForm() {
           </div>
 
         </div>
-        {searchParams.get("mode") !== "quick" && <QrLoginPanel next={searchParams.get("next") || "/shows"} />}
+        {searchParams.get("mode") !== "quick" && <DesktopQrLogin next={searchParams.get("next") || "/shows"} />}
         </div>
       </main>
     </>
