@@ -6,7 +6,7 @@
   --wom-jet-black: #080a0d;
   --wom-bright-white: #ffffff;
   --wom-cyan-blue: #20d5ff;
-  --wom-metallic-silver: #aeb8c4;
+  --wom-metallic-silver: #d3dbe4; /* brightened for readability */
   --border-soft: rgba(255, 255, 255, 0.1);
 
   /* ---- Liquid glass design tokens ---- */
@@ -920,7 +920,7 @@ body {
 }
 
 .hero-copy {
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.86);
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -986,7 +986,7 @@ body {
 
 .card-info p {
   font-size: 0.88rem;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.8);
 }
 
 /* Genres: compact glass tiles; a swipeable row of chips on phones. */
@@ -1013,7 +1013,7 @@ body {
 .community-note {
   margin: 0.9rem 0 0 !important;
   font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.55) !important;
+  color: rgba(255, 255, 255, 0.78) !important;
 }
 
 /* Live section */
@@ -1085,7 +1085,7 @@ body {
 
 .live-caption {
   margin: 0;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.8);
 }
 
 /* Footer */
@@ -1187,5 +1187,192 @@ body {
 
   .site-footer {
     margin-bottom: 0;
+  }
+}
+
+/* =====================================================================
+   Centered, easier-to-read text across the site.
+   ===================================================================== */
+
+/* Slightly larger base size; every rem-based size scales with it. */
+html {
+  font-size: 106.25%; /* 17px */
+}
+
+body {
+  line-height: 1.65;
+  letter-spacing: 0;
+}
+
+main,
+main *,
+.site-footer,
+.site-footer * {
+  text-align: center !important;
+}
+
+/* Typing stays left-aligned in multi-line boxes so long text is easy to edit. */
+main textarea {
+  text-align: left !important;
+}
+
+/* Keep paragraphs to a comfortable line length, centered. */
+main p,
+.site-footer p {
+  max-width: 68ch;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.7;
+}
+
+h1, h2, h3, h4 {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Headers that used to put the title left and a button right now stack and
+   center (section headings, page and dashboard headers). */
+main .section-heading,
+main header,
+main [class*="header"],
+main [class*="Header"] {
+  flex-direction: column;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center;
+}
+
+/* Centered lists: bullets sit with the text. */
+main ul,
+main ol {
+  list-style-position: inside;
+  padding-left: 0;
+}
+
+/* Rows of buttons and chips center as a group. */
+.hero-actions,
+main form > div:has(> button),
+.genre-grid {
+  justify-content: center;
+}
+
+.hero {
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-content {
+  margin-inline: auto;
+  max-width: 760px;
+}
+
+/* Footer columns center as a block. */
+.site-footer,
+.footer-links {
+  justify-content: center;
+  justify-items: center;
+}
+
+/* Small labels never drop below a readable size. */
+main small,
+main .eyebrow,
+main [class*="muted"],
+main [class*="badge"],
+.card-info p {
+  font-size: 0.88rem;
+}
+
+/* Stronger contrast for secondary text and form labels. */
+main label {
+  color: #fff;
+  font-weight: 600;
+}
+
+::placeholder {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+@media (max-width: 767px) {
+  html {
+    font-size: 100%; /* 16px on phones, still above the old 15–16px body text */
+  }
+
+  main p {
+    line-height: 1.65;
+  }
+}
+
+/* Center rows and panels as a whole, not just their text. */
+
+/* Scrolling card rows: auto margins center a short row but still let a long
+   row scroll from its first card (unlike justify-content: center). */
+.video-row > :first-child {
+  margin-left: auto;
+}
+
+.video-row > :last-child {
+  margin-right: auto;
+}
+
+.genre-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.genre-card {
+  flex: 0 1 160px;
+}
+
+.community-panel {
+  grid-template-columns: 1fr;
+  justify-items: center;
+}
+
+.community-panel .ad-slot:empty {
+  display: none;
+}
+
+.schedule-card li {
+  justify-content: center;
+  gap: 1rem;
+}
+
+.plan-grid,
+.plan-section {
+  justify-content: center;
+  justify-items: center;
+}
+
+@media (max-width: 767px) {
+  .genre-grid {
+    flex-wrap: nowrap;
+  }
+
+  .genre-card {
+    flex: 0 0 auto;
+  }
+
+  .genre-grid > :first-child {
+    margin-left: auto;
+  }
+
+  .genre-grid > :last-child {
+    margin-right: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  /* Plan cards stack on phones so their text isn't squeezed. */
+  .plan-grid {
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
+  .plan-card {
+    width: 100%;
   }
 }

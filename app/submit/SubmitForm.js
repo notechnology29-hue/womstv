@@ -97,7 +97,7 @@ export default function SubmitForm() {
         }
 
         .submit-card > p {
-          color: var(--wom-metallic-silver, #AEB8C4);
+          color: var(--wom-metallic-silver, #D3DBE4);
           margin: 0 0 30px 0;
         }
 
@@ -116,7 +116,7 @@ export default function SubmitForm() {
         .form-group label {
           font-size: 0.9rem;
           font-weight: bold;
-          color: var(--wom-metallic-silver, #AEB8C4);
+          color: var(--wom-metallic-silver, #D3DBE4);
           text-transform: uppercase;
           letter-spacing: 0.5px;
         }
