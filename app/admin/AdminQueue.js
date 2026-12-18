@@ -139,14 +139,14 @@ export default function AdminQueue({ pendingShows, publishedShows }) {
           display: grid;
           grid-template-columns: 360px 1fr;
           gap: 20px;
-          background-color: var(--wom-jet-black);
-          border-radius: 6px;
+          background: var(--glass-inset);
+          border-radius: var(--radius-md);
           padding: 20px;
         }
 
         .screening-player {
           aspect-ratio: 16/9;
-          border-radius: 6px;
+          border-radius: var(--radius-md);
           overflow: hidden;
           background: #000;
         }
@@ -226,7 +226,7 @@ export default function AdminQueue({ pendingShows, publishedShows }) {
           border: 1px solid rgba(255, 77, 77, 0.4);
           color: #ff4d4d;
           padding: 8px 16px;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           font-size: 0.85rem;
           font-weight: bold;
           cursor: pointer;
@@ -241,14 +241,14 @@ export default function AdminQueue({ pendingShows, publishedShows }) {
           align-items: center;
           gap: 15px;
           padding: 15px;
-          background-color: var(--wom-jet-black);
-          border-radius: 6px;
+          background: var(--glass-inset);
+          border-radius: var(--radius-md);
         }
 
         .poster-thumb {
           width: 72px;
           height: 40px;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           object-fit: cover;
           background: rgba(255, 255, 255, 0.05);
           flex-shrink: 0;
@@ -263,7 +263,7 @@ export default function AdminQueue({ pendingShows, publishedShows }) {
           border: 1px solid rgba(255, 255, 255, 0.2);
           color: var(--wom-bright-white);
           padding: 8px 16px;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           font-size: 0.85rem;
           font-weight: bold;
           cursor: pointer;
@@ -279,7 +279,7 @@ export default function AdminQueue({ pendingShows, publishedShows }) {
           border: 1px solid rgba(255, 255, 255, 0.2);
           color: var(--wom-bright-white);
           padding: 8px 16px;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           font-size: 0.85rem;
           font-weight: bold;
           cursor: pointer;
@@ -305,7 +305,7 @@ export default function AdminQueue({ pendingShows, publishedShows }) {
         }}
       />
 
-      <div style={{ backgroundColor: "var(--wom-midnight-navy)", borderRadius: "8px", padding: "30px", border: "1px solid var(--border-soft)", marginBottom: "30px" }}>
+      <div className="glass-panel" style={{ padding: "30px", marginBottom: "30px" }}>
         <h3 style={{ borderBottom: "1px solid var(--border-soft)", paddingBottom: "15px", marginBottom: "20px" }}>
           Screening Room — Pending Approval
         </h3>
@@ -321,7 +321,7 @@ export default function AdminQueue({ pendingShows, publishedShows }) {
         )}
       </div>
 
-      <div style={{ backgroundColor: "var(--wom-midnight-navy)", borderRadius: "8px", padding: "30px", border: "1px solid var(--border-soft)" }}>
+      <div className="glass-panel" style={{ padding: "30px" }}>
         <h3 style={{ borderBottom: "1px solid var(--border-soft)", paddingBottom: "15px", marginBottom: "20px" }}>
           Featured Content Controller
         </h3>

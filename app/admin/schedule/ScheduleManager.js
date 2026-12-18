@@ -32,9 +32,12 @@ export default function ScheduleManager({ entries }) {
           display: grid;
           grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
           gap: 15px;
-          background-color: var(--wom-midnight-navy);
+          background: var(--glass-fill);
+          -webkit-backdrop-filter: var(--glass-filter);
+          backdrop-filter: var(--glass-filter);
+          box-shadow: var(--glass-shadow);
           border: 1px solid var(--border-soft);
-          border-radius: 8px;
+          border-radius: var(--radius-lg);
           padding: 25px;
           margin-bottom: 30px;
         }
@@ -57,11 +60,11 @@ export default function ScheduleManager({ entries }) {
         .schedule-form input,
         .schedule-form select,
         .schedule-form textarea {
-          background-color: var(--wom-jet-black);
+          background: var(--glass-inset);
           border: 1px solid rgba(255,255,255,0.1);
           color: var(--wom-bright-white);
           padding: 10px;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           font-size: 0.95rem;
           font-family: inherit;
         }
@@ -76,8 +79,8 @@ export default function ScheduleManager({ entries }) {
           justify-content: space-between;
           align-items: center;
           padding: 15px;
-          background-color: var(--wom-jet-black);
-          border-radius: 6px;
+          background: var(--glass-inset);
+          border-radius: var(--radius-md);
           margin-bottom: 10px;
         }
 
@@ -91,7 +94,7 @@ export default function ScheduleManager({ entries }) {
           border: 1px solid rgba(255, 77, 77, 0.4);
           color: #ff4d4d;
           padding: 8px 16px;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           font-size: 0.85rem;
           font-weight: bold;
           cursor: pointer;

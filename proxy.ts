@@ -28,7 +28,19 @@ export async function proxy(request: NextRequest) {
   // getClaims() refreshes an expired session (writing new cookies via setAll)
   // and verifies the JWT — locally when asymmetric signing keys are enabled —
   // so most requests no longer wait on a round trip to the Auth server.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  const path = request.nextUrl.pathname;
+  const requiresLogin = ["/shows", "/live", "/profile"].some(
+    (route) => path === route || path.startsWith(`${route}/`)
+  );
+
+  if (requiresLogin && !data?.claims?.sub) {
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("next", `${path}${request.nextUrl.search}`);
+    const redirectResponse = NextResponse.redirect(loginUrl);
+    response.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie));
+    return redirectResponse;
+  }
 
   return response;
 }

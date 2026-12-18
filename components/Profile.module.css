@@ -1,0 +1,64 @@
+.shell {
+  width: min(1120px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 3rem 0 5rem;
+  color: var(--wom-bright-white);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  padding-bottom: 1.5rem;
+}
+
+.header h1, .section h2 { margin: 0 0 0.4rem; }
+.muted { color: var(--wom-metallic-silver); }
+.section { padding: 1.5rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.form { display: grid; gap: 1rem; max-width: 560px; }
+.field { display: grid; gap: 0.4rem; font-size: 0.9rem; font-weight: 600; }
+.input {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  background: var(--glass-inset);
+  color: #fff;
+  font: inherit;
+}
+.textarea { min-height: 120px; resize: vertical; }
+.button {
+  width: fit-content;
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 1rem;
+  background: var(--wom-cyan-blue);
+  color: #080a0d;
+  font-weight: 700;
+  cursor: pointer;
+}
+.button:disabled, .avatar:disabled { opacity: 0.55; cursor: wait; }
+.button:focus-visible, .avatar:focus-visible, .input:focus-visible { outline: 2px solid var(--wom-cyan-blue); outline-offset: 3px; }
+.feedback { margin: 0; color: #f9c86d; }
+.success { margin: 0; color: #85ddb2; }
+.avatars { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 0.75rem; max-width: 720px; margin-top: 1rem; }
+.avatar {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 0.5rem;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.avatar[aria-pressed="true"] { border-color: var(--wom-cyan-blue); }
+.avatar img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
+.avatar span { font-size: 0.75rem; }
+.empty { padding: 1rem; border: 1px dashed rgba(255, 255, 255, 0.25); border-radius: var(--radius-sm); color: var(--wom-metallic-silver); }

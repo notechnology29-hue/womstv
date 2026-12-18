@@ -197,6 +197,7 @@ type ShowRow = {
 function toWatchShow(row: ShowRow) {
   return {
     id: row.slug ?? row.id,
+    databaseId: row.id,
     title: row.title ?? fallbackShow.title,
     muxPlaybackId: row.mux_playback_id ?? fallbackShow.muxPlaybackId,
     description: row.description ?? fallbackShow.description,

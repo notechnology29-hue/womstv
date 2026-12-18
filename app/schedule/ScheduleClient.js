@@ -34,7 +34,7 @@ export default function ScheduleClient({ scheduleData }) {
     <>
       <style dangerouslySetInnerHTML={{ __html: `
         .schedule-shell {
-          background-color: var(--wom-jet-black);
+          background-color: transparent;
           color: var(--wom-bright-white);
           min-height: 100vh;
           padding: 60px 20px;
@@ -132,9 +132,12 @@ export default function ScheduleClient({ scheduleData }) {
 
         .event-card {
           flex: 1;
-          background-color: var(--wom-midnight-navy);
+          background: var(--glass-fill);
+          -webkit-backdrop-filter: var(--glass-filter);
+          backdrop-filter: var(--glass-filter);
+          box-shadow: var(--glass-shadow);
           border: 1px solid rgba(255, 255, 255, 0.05);
-          border-radius: 8px;
+          border-radius: var(--radius-lg);
           padding: 25px;
           transition: border-color 0.3s;
         }
@@ -149,7 +152,7 @@ export default function ScheduleClient({ scheduleData }) {
           font-weight: bold;
           letter-spacing: 1px;
           padding: 4px 10px;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           margin-bottom: 12px;
         }
 
@@ -186,7 +189,7 @@ export default function ScheduleClient({ scheduleData }) {
           color: var(--wom-bright-white);
           border: 1px solid rgba(255, 255, 255, 0.2);
           padding: 10px 20px;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           font-size: 0.9rem;
           font-weight: bold;
           cursor: pointer;
@@ -215,9 +218,12 @@ export default function ScheduleClient({ scheduleData }) {
         }
 
         .modal-content {
-          background-color: var(--wom-midnight-navy);
+          background: var(--glass-fill);
+          -webkit-backdrop-filter: var(--glass-filter);
+          backdrop-filter: var(--glass-filter);
+          box-shadow: var(--glass-shadow);
           padding: 40px;
-          border-radius: 8px;
+          border-radius: var(--radius-lg);
           width: 100%;
           max-width: 450px;
           border: 1px solid rgba(32, 213, 255, 0.2);
@@ -241,11 +247,11 @@ export default function ScheduleClient({ scheduleData }) {
         }
 
         .reminder-input {
-          background-color: var(--wom-jet-black);
+          background: var(--glass-inset);
           border: 1px solid rgba(255, 255, 255, 0.1);
           color: white;
           padding: 14px;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           font-size: 1rem;
         }
 
@@ -259,7 +265,7 @@ export default function ScheduleClient({ scheduleData }) {
           color: var(--wom-jet-black);
           border: none;
           padding: 14px;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           font-weight: bold;
           font-size: 1rem;
           cursor: pointer;
@@ -277,7 +283,7 @@ export default function ScheduleClient({ scheduleData }) {
           color: #00e676;
           background-color: rgba(0, 230, 118, 0.1);
           padding: 15px;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           text-align: center;
           font-weight: bold;
         }

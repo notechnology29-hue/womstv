@@ -27,7 +27,7 @@ export default function AdminLoginPage() {
         dangerouslySetInnerHTML={{
           __html: `
         .admin-auth-shell {
-          background-color: var(--wom-jet-black);
+          background-color: transparent;
           color: var(--wom-bright-white);
           min-height: 100vh;
           display: flex;
@@ -37,9 +37,12 @@ export default function AdminLoginPage() {
         }
 
         .admin-auth-card {
-          background-color: var(--wom-midnight-navy);
+          background: var(--glass-fill);
+          -webkit-backdrop-filter: var(--glass-filter);
+          backdrop-filter: var(--glass-filter);
+          box-shadow: var(--glass-shadow);
           border: 1px solid rgba(255, 77, 77, 0.15);
-          border-radius: 8px;
+          border-radius: var(--radius-lg);
           padding: 50px 40px;
           width: 100%;
           max-width: 420px;
@@ -97,11 +100,11 @@ export default function AdminLoginPage() {
         }
 
         .form-input {
-          background-color: var(--wom-jet-black);
+          background: var(--glass-inset);
           border: 1px solid rgba(255,255,255,0.1);
           color: var(--wom-bright-white);
           padding: 14px;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           font-size: 1rem;
         }
 
@@ -117,7 +120,7 @@ export default function AdminLoginPage() {
           padding: 16px;
           font-size: 1.05rem;
           font-weight: bold;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           cursor: pointer;
           margin-top: 10px;
         }
@@ -132,7 +135,7 @@ export default function AdminLoginPage() {
           color: #ff4d4d;
           border: 1px solid rgba(255, 77, 77, 0.2);
           padding: 12px;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           text-align: center;
           font-size: 0.9rem;
           margin-bottom: 20px;

@@ -69,7 +69,7 @@ export default function SubmitPage() {
         dangerouslySetInnerHTML={{
           __html: `
         .submit-shell {
-          background-color: var(--wom-jet-black, #080A0D);
+          background-color: transparent;
           color: var(--wom-bright-white, #FFFFFF);
           min-height: 100vh;
           display: flex;
@@ -79,9 +79,12 @@ export default function SubmitPage() {
         }
 
         .submit-card {
-          background-color: var(--wom-midnight-navy, #071426);
+          background: var(--glass-fill);
+          -webkit-backdrop-filter: var(--glass-filter);
+          backdrop-filter: var(--glass-filter);
+          box-shadow: var(--glass-shadow);
           border: 1px solid rgba(255, 255, 255, 0.05);
-          border-radius: 8px;
+          border-radius: var(--radius-lg);
           padding: 40px;
           width: 100%;
           max-width: 640px;
@@ -119,11 +122,11 @@ export default function SubmitPage() {
         }
 
         .form-input, .form-textarea {
-          background-color: var(--wom-jet-black, #080A0D);
+          background: var(--glass-inset);
           border: 1px solid rgba(255,255,255,0.1);
           color: var(--wom-bright-white, #FFFFFF);
           padding: 14px;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           font-size: 1rem;
           font-family: inherit;
         }
@@ -135,7 +138,7 @@ export default function SubmitPage() {
 
         .file-drop-area {
           border: 2px dashed rgba(255,255,255,0.2);
-          border-radius: 6px;
+          border-radius: var(--radius-md);
           padding: 30px 20px;
           text-align: center;
           cursor: pointer;
@@ -157,7 +160,7 @@ export default function SubmitPage() {
           padding: 16px;
           font-size: 1.1rem;
           font-weight: bold;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           cursor: pointer;
         }
 
@@ -168,7 +171,7 @@ export default function SubmitPage() {
 
         .status-message {
           padding: 14px;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           font-size: 0.95rem;
         }
 

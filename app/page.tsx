@@ -165,11 +165,11 @@ export default async function Home() {
             <div style={{ 
               aspectRatio: "16/9", 
               width: "100%", 
-              backgroundColor: "#071426", 
-              borderRadius: "8px", 
+              background: "var(--glass-inset)",
+              borderRadius: "var(--radius-lg)", 
               overflow: "hidden", 
-              border: "1px solid rgba(255, 255, 255, 0.05)",
-              boxShadow: "0 10px 30px rgba(0,0,0,0.5)"
+              border: "1px solid var(--glass-border)",
+              boxShadow: "var(--glass-shadow)"
             }}>
               <iframe
                 src={embedUrl}

@@ -1,18 +1,23 @@
 // app/login/page.js
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { login, signup } from "./actions";
+import QrLoginPanel from "@/components/QrLoginPanel";
 
-export default function LoginPage() {
+function LoginForm() {
+  const searchParams = useSearchParams();
   const [isLoginMode, setIsLoginMode] = useState(true);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [notice, setNotice] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setErrorMessage("");
+    setNotice("");
 
     const formData = new FormData(e.currentTarget);
 
@@ -26,6 +31,9 @@ export default function LoginPage() {
     if (result?.error) {
       setErrorMessage(result.error);
       setLoading(false);
+    } else if (result?.message) {
+      setNotice(result.message);
+      setLoading(false);
     }
   };
 
@@ -33,7 +41,7 @@ export default function LoginPage() {
     <>
       <style dangerouslySetInnerHTML={{ __html: `
         .auth-shell {
-          background-color: var(--wom-jet-black);
+          background-color: transparent;
           color: var(--wom-bright-white);
           min-height: 100vh;
           display: flex;
@@ -43,13 +51,30 @@ export default function LoginPage() {
         }
 
         .auth-card {
-          background-color: var(--wom-midnight-navy);
+          background: var(--glass-fill);
+          -webkit-backdrop-filter: var(--glass-filter);
+          backdrop-filter: var(--glass-filter);
+          box-shadow: var(--glass-shadow);
           border: 1px solid rgba(255, 255, 255, 0.05);
-          border-radius: 8px;
+          border-radius: var(--radius-lg);
           padding: 50px 40px;
           width: 100%;
           max-width: 450px;
           box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .auth-layout {
+          width: 100%;
+          max-width: 930px;
+          display: flex;
+          align-items: flex-start;
+          justify-content: center;
+          gap: 20px;
+        }
+
+        @media (max-width: 700px) {
+          .auth-layout { flex-direction: column; align-items: center; }
+          .auth-card { padding: 32px 24px; }
         }
 
         .auth-header {
@@ -90,11 +115,11 @@ export default function LoginPage() {
         }
 
         .form-input {
-          background-color: var(--wom-jet-black);
+          background: var(--glass-inset);
           border: 1px solid rgba(255,255,255,0.1);
           color: var(--wom-bright-white);
           padding: 14px;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           font-size: 1rem;
           transition: border-color 0.2s;
         }
@@ -111,7 +136,7 @@ export default function LoginPage() {
           padding: 16px;
           font-size: 1.1rem;
           font-weight: bold;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           cursor: pointer;
           margin-top: 10px;
           transition: opacity 0.2s;
@@ -127,7 +152,7 @@ export default function LoginPage() {
           color: #ff4d4d;
           border: 1px solid rgba(229, 9, 20, 0.2);
           padding: 12px;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           text-align: center;
           font-size: 0.9rem;
           margin-bottom: 20px;
@@ -156,6 +181,7 @@ export default function LoginPage() {
       `}} />
 
       <main className="auth-shell">
+        <div className="auth-layout">
         <div className="auth-card">
           <header className="auth-header">
             <h1>{isLoginMode ? "Welcome Back" : "Join the Network"}</h1>
@@ -165,11 +191,14 @@ export default function LoginPage() {
           {errorMessage && (
             <div className="error-msg">{errorMessage}</div>
           )}
+          {notice && <div role="status" className="error-msg">{notice}</div>}
 
           <form className="auth-form" onSubmit={handleSubmit}>
+            <input type="hidden" name="next" value={searchParams.get("next") || "/shows"} />
             <div className="form-group">
-              <label>Email Address</label>
+              <label htmlFor="email">Email Address</label>
               <input 
+                id="email"
                 type="email" 
                 name="email"
                 className="form-input" 
@@ -179,8 +208,9 @@ export default function LoginPage() {
             </div>
 
             <div className="form-group">
-              <label>Password</label>
+              <label htmlFor="password">Password</label>
               <input 
+                id="password"
                 type="password" 
                 name="password"
                 className="form-input" 
@@ -188,6 +218,14 @@ export default function LoginPage() {
                 required
               />
             </div>
+
+            {!isLoginMode && <div className="form-group">
+              <label htmlFor="role">Account type</label>
+              <select id="role" name="role" className="form-input" defaultValue="user">
+                <option value="user">Viewer</option>
+                <option value="artist">Artist</option>
+              </select>
+            </div>}
 
             <button 
               type="submit" 
@@ -208,6 +246,7 @@ export default function LoginPage() {
               onClick={() => {
                 setIsLoginMode(!isLoginMode);
                 setErrorMessage("");
+                setNotice("");
               }}
             >
               {isLoginMode ? "Sign Up" : "Log In"}
@@ -215,7 +254,13 @@ export default function LoginPage() {
           </div>
 
         </div>
+        {searchParams.get("mode") !== "quick" && <QrLoginPanel next={searchParams.get("next") || "/shows"} />}
+        </div>
       </main>
     </>
   );
+}
+
+export default function LoginPage() {
+  return <Suspense fallback={<main className="auth-shell" />}><LoginForm /></Suspense>;
 }

@@ -58,7 +58,7 @@ export default async function ShowsCatalog({ searchParams }) {
     <>
       <style dangerouslySetInnerHTML={{ __html: `
         .catalog-shell {
-          background-color: var(--wom-jet-black);
+          background-color: transparent;
           color: var(--wom-bright-white);
           min-height: 100vh;
           padding: 60px 40px;
@@ -140,8 +140,11 @@ export default async function ShowsCatalog({ searchParams }) {
         }
 
         .video-card {
-          background-color: var(--wom-midnight-navy);
-          border-radius: 6px;
+          background: var(--glass-fill);
+          -webkit-backdrop-filter: var(--glass-filter);
+          backdrop-filter: var(--glass-filter);
+          box-shadow: var(--glass-shadow);
+          border-radius: var(--radius-md);
           overflow: hidden;
           border: 1px solid rgba(255, 255, 255, 0.05);
           transition: border-color 0.3s, transform 0.2s;
@@ -193,7 +196,7 @@ export default async function ShowsCatalog({ searchParams }) {
           background-color: rgba(32, 213, 255, 0.1);
           color: var(--wom-cyan-blue);
           padding: 2px 8px;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
         }
 
         @media (max-width: 640px) {

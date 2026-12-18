@@ -25,6 +25,15 @@ export async function createUploadTicket(formData) {
     return { error: "You must be logged in to submit a show." };
   }
 
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .maybeSingle();
+  if (profileError || !profile || !["artist", "admin"].includes(profile.role)) {
+    return { error: "An artist account is required to submit a show." };
+  }
+
   const title = formData.get("title")?.toString().trim() || "Untitled Submission";
   const description = formData.get("description")?.toString().trim() || "";
   const genre = formData.get("genre")?.toString().trim() || "Uncategorized";

@@ -9,23 +9,30 @@ export default async function Navbar() {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: `
+        /* Floating liquid-glass bar */
         .global-nav {
-          background-color: #080A0D; /* Jet Black */
-          border-bottom: 1px solid rgba(255, 255, 255, 0.05);
           position: sticky;
           top: 0;
           z-index: 1000;
-          font-family: system-ui, -apple-system, sans-serif;
+          padding: 14px 20px 0;
+          pointer-events: none;
         }
 
         .nav-container {
-          max-width: 1400px;
+          pointer-events: auto;
+          max-width: 1360px;
           margin: 0 auto;
-          padding: 0 40px;
-          height: 80px;
+          padding: 0 14px 0 22px;
+          height: 64px;
           display: flex;
           align-items: center;
           justify-content: space-between;
+          border-radius: 999px;
+          border: 1px solid var(--glass-border);
+          background: var(--glass-fill-strong);
+          -webkit-backdrop-filter: blur(26px) saturate(180%);
+          backdrop-filter: blur(26px) saturate(180%);
+          box-shadow: var(--glass-shadow);
         }
 
         .nav-brand {
@@ -49,7 +56,7 @@ export default async function Navbar() {
 
         .nav-links {
           display: none;
-          gap: 30px;
+          gap: 4px;
         }
 
         /* Show links on desktop */
@@ -63,26 +70,30 @@ export default async function Navbar() {
         .nav-link {
           color: #AEB8C4; /* Metallic Silver */
           text-decoration: none;
-          font-size: 0.95rem;
+          font-size: 0.92rem;
           font-weight: 600;
-          transition: color 0.2s;
+          padding: 8px 16px;
+          border-radius: 999px;
+          transition: color 0.2s, background-color 0.3s var(--ease-liquid);
         }
 
         .nav-link:hover {
           color: #FFFFFF;
+          background-color: rgba(255, 255, 255, 0.08);
         }
 
         .nav-auth {
           display: flex;
           align-items: center;
+          gap: 10px;
         }
 
         .btn-nav-login {
-          background-color: transparent;
+          background-color: rgba(255, 255, 255, 0.06);
           color: #FFFFFF;
-          border: 1px solid rgba(255, 255, 255, 0.2);
+          border: 1px solid var(--glass-border);
           padding: 8px 20px;
-          border-radius: 4px;
+          border-radius: 999px;
           font-size: 0.9rem;
           font-weight: bold;
           text-decoration: none;
@@ -94,10 +105,11 @@ export default async function Navbar() {
         }
 
         .btn-nav-dashboard {
-          background-color: #20D5FF;
-          color: #080A0D;
+          background: linear-gradient(180deg, #5fe3ff 0%, #20D5FF 55%, #12b4e0 100%);
+          color: #03121c;
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 8px 24px -8px rgba(32, 213, 255, 0.7);
           padding: 8px 20px;
-          border-radius: 4px;
+          border-radius: 999px;
           font-size: 0.9rem;
           font-weight: bold;
           text-decoration: none;
@@ -105,14 +117,19 @@ export default async function Navbar() {
         }
 
         .btn-nav-dashboard:hover {
-          background-color: #1cbbe0;
+          filter: brightness(1.08);
         }
 
         @media (max-width: 767px) {
+          .global-nav {
+            padding: 10px 10px 0;
+          }
+
           .nav-container {
             min-height: 64px;
             height: auto;
             padding: 12px 16px;
+            border-radius: var(--radius-lg);
             gap: 12px;
             flex-wrap: wrap;
           }
@@ -161,9 +178,10 @@ export default async function Navbar() {
           {/* Auth Button */}
           <div className="nav-auth">
             {user ? (
-              <Link href="/artist/dashboard" className="btn-nav-dashboard">
-                Dashboard
-              </Link>
+              <>
+                <Link href="/profile" className="btn-nav-login">Profile</Link>
+                <Link href="/artist" className="btn-nav-dashboard">Dashboard</Link>
+              </>
             ) : (
               <Link href="/login" className="btn-nav-login">
                 Login

@@ -3,10 +3,12 @@
 import { useRef } from "react";
 import MuxPlayer from "@mux/mux-player-react";
 import { generateThumbnail } from "@/lib/thumbnail";
+import { usePlaybackTelemetry } from "@/components/usePlaybackTelemetry";
 
 export default function InteractivePlayer({ show, relatedShows }) {
   // 1. Create a reference to target the Mux Player DOM element
   const playerRef = useRef(null);
+  usePlaybackTelemetry(playerRef, show.databaseId);
 
   // 2. Function to request full screen across different browsers (Chrome, Safari, iOS)
   const triggerFullScreen = () => {
@@ -26,7 +28,7 @@ export default function InteractivePlayer({ show, relatedShows }) {
     <>
       <style dangerouslySetInnerHTML={{ __html: `
         .watch-shell {
-          background-color: var(--wom-jet-black);
+          background-color: transparent;
           color: var(--wom-bright-white);
           min-height: 100vh;
         }
@@ -67,9 +69,10 @@ export default function InteractivePlayer({ show, relatedShows }) {
         }
 
         .tag {
-          background-color: var(--wom-midnight-navy);
+          background: rgba(255, 255, 255, 0.07);
+          border: 1px solid var(--glass-border);
           padding: 4px 10px;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           font-size: 0.85rem;
           color: var(--wom-cyan-blue);
           border: 1px solid rgba(32, 213, 255, 0.2);
@@ -89,7 +92,7 @@ export default function InteractivePlayer({ show, relatedShows }) {
           padding: 12px 28px;
           font-size: 1rem;
           font-weight: bold;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           cursor: pointer;
           transition: background-color 0.2s;
         }
@@ -105,7 +108,7 @@ export default function InteractivePlayer({ show, relatedShows }) {
           padding: 12px 28px;
           font-size: 1rem;
           font-weight: bold;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           cursor: pointer;
           transition: border-color 0.2s;
         }
@@ -152,8 +155,11 @@ export default function InteractivePlayer({ show, relatedShows }) {
 
         .video-card {
             min-width: 300px;
-            background-color: var(--wom-midnight-navy);
-            border-radius: 6px;
+            background: var(--glass-fill);
+            -webkit-backdrop-filter: var(--glass-filter);
+            backdrop-filter: var(--glass-filter);
+            box-shadow: var(--glass-shadow);
+            border-radius: var(--radius-md);
             overflow: hidden;
             border: 1px solid rgba(255, 255, 255, 0.05);
             transition: border-color 0.3s;

@@ -1,6 +1,5 @@
 "use server";
 
-import Mux from "@mux/mux-node";
 import { assertAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { revalidatePath } from "next/cache";
@@ -24,37 +23,11 @@ export async function denyShow(showId) {
   await assertAdmin();
 
   const admin = createAdminClient();
-
-  const { data: show, error: fetchError } = await admin
-    .from("shows")
-    .select("mux_asset_id")
-    .eq("id", showId)
-    .single();
-
-  if (fetchError) {
-    throw new Error(`Failed to load show: ${fetchError.message}`);
-  }
-
-  const { error: deleteError } = await admin.from("shows").delete().eq("id", showId);
-
-  if (deleteError) {
-    throw new Error(`Failed to delete show: ${deleteError.message}`);
-  }
-
-  const tokenId = process.env.MUX_TOKEN_ID;
-  const tokenSecret = process.env.MUX_TOKEN_SECRET;
-
-  if (show?.mux_asset_id && tokenId && tokenSecret) {
-    try {
-      const muxClient = new Mux({ tokenId, tokenSecret });
-      await muxClient.video.assets.delete(show.mux_asset_id);
-    } catch (err) {
-      // The Supabase row is already gone; log so the orphaned Mux asset can be cleaned up manually.
-      console.error("Failed to delete Mux asset:", err);
-    }
-  }
+  const { error } = await admin.from("shows").update({ status: "denied" }).eq("id", showId).eq("status", "pending");
+  if (error) throw new Error(`Failed to deny show: ${error.message}`);
 
   revalidatePath("/admin");
+  revalidatePath("/artist");
 }
 
 export async function setFeaturedShow(showId) {

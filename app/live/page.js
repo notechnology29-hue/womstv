@@ -6,7 +6,7 @@ export default function LivePage() {
     <>
       <style dangerouslySetInnerHTML={{ __html: `
         .live-shell {
-          background-color: var(--wom-jet-black);
+          background-color: transparent;
           color: var(--wom-bright-white);
           min-height: 100vh;
           padding: 60px 40px;
@@ -27,7 +27,7 @@ export default function LivePage() {
           background-color: rgba(255, 77, 77, 0.1);
           color: #ff4d4d;
           padding: 6px 14px;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           font-size: 0.85rem;
           font-weight: bold;
           text-transform: uppercase;
@@ -49,8 +49,11 @@ export default function LivePage() {
 
         .player-wrapper {
           aspect-ratio: 16 / 9;
-          background-color: var(--wom-midnight-navy);
-          border-radius: 8px;
+          background: var(--glass-fill);
+          -webkit-backdrop-filter: var(--glass-filter);
+          backdrop-filter: var(--glass-filter);
+          box-shadow: var(--glass-shadow);
+          border-radius: var(--radius-lg);
           border: 1px solid rgba(255, 255, 255, 0.05);
           overflow: hidden;
           margin-bottom: 30px;
@@ -58,9 +61,12 @@ export default function LivePage() {
         }
 
         .external-action-box {
-          background-color: var(--wom-midnight-navy);
+          background: var(--glass-fill);
+          -webkit-backdrop-filter: var(--glass-filter);
+          backdrop-filter: var(--glass-filter);
+          box-shadow: var(--glass-shadow);
           border: 1px solid rgba(255, 255, 255, 0.05);
-          border-radius: 8px;
+          border-radius: var(--radius-lg);
           padding: 30px;
           display: flex;
           justify-content: space-between;
@@ -86,7 +92,7 @@ export default function LivePage() {
           padding: 12px 28px;
           font-size: 1rem;
           font-weight: bold;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           text-decoration: none;
           transition: background-color 0.2s;
           display: inline-flex;

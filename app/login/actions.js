@@ -4,6 +4,16 @@ import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+function safeNext(value) {
+  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || /[\\\r\n]/.test(value)) return "/shows";
+  try {
+    const target = new URL(value, "https://local.invalid");
+    return target.origin === "https://local.invalid" ? `${target.pathname}${target.search}` : "/shows";
+  } catch {
+    return "/shows";
+  }
+}
+
 export async function login(formData) {
   const supabase = await createClient();
 
@@ -20,7 +30,7 @@ export async function login(formData) {
   }
 
   revalidatePath("/", "layout");
-  redirect("/submit");
+  redirect(safeNext(formData.get("next")));
 }
 
 export async function signup(formData) {
@@ -29,15 +39,18 @@ export async function signup(formData) {
   const email = formData.get("email");
   const password = formData.get("password");
 
-  const { error } = await supabase.auth.signUp({
+  const role = formData.get("role") === "artist" ? "artist" : "user";
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
+    options: { data: { role } },
   });
 
   if (error) {
     return { error: error.message };
   }
 
+  if (!data.session) return { message: "Check your email to confirm your account, then sign in." };
   revalidatePath("/", "layout");
-  redirect("/submit");
+  redirect(safeNext(formData.get("next")));
 }
